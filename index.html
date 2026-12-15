@@ -443,3 +443,331 @@ function printDelivery(id){
 </script>
 </body>
 </html>
+    <div id="tab-in" class="hidden"><div class="card"><h3 class="font-bold mb-3">⬇️ إدخال بضاعة - داخل</h3>
+      <div class="grid md:grid-cols-2 gap-2">
+        <select id="inProduct" class="input"></select><select id="inStore" class="input"></select>
+        <input id="inQty" type="number" class="input" placeholder="الكمية" value="1">
+        <input id="inNote" class="input" placeholder="ملاحظة / رقم الفاتورة">
+      </div>
+      <button onclick="doIn()" class="btn bg-emerald-600 text-white mt-3">إضافة للمخزون</button><p id="inMsg" class="text-sm mt-2"></p>
+    </div><div class="card mt-3 overflow-x-auto"><h3 class="font-bold">آخر الإدخالات</h3><table><thead><tr><th>المنتج</th><th>المخزن</th><th>الكمية</th><th>الوزن</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody id="inBody"></tbody></table></div></div>
+
+    <div id="tab-out" class="hidden"><div class="card"><h3 class="font-bold mb-3">⬆️ صرف بضاعة - خارج</h3>
+      <div class="grid md:grid-cols-2 gap-2">
+        <select id="outProduct" class="input"></select><select id="outStore" class="input"></select>
+        <input id="outQty" type="number" class="input" placeholder="الكمية" value="1">
+        <input id="outToPerson" class="input" placeholder="اسم المستلم - لإذن التسليم">
+        <input id="outNote" class="input" placeholder="ملاحظة">
+      </div>
+      <button onclick="doOut()" class="btn bg-red-600 text-white mt-3">صرف - بانتظار موافقة الأدمن</button><p id="outMsg" class="text-sm mt-2"></p>
+    </div><div class="card mt-3 overflow-x-auto"><h3 class="font-bold">آخر الصرف</h3><table><thead><tr><th>المنتج</th><th>المخزن</th><th>الكمية</th><th>المستلم</th><th>الحالة</th><th>إذن</th></tr></thead><tbody id="outBody"></tbody></table></div></div>
+
+    <div id="tab-transfer" class="hidden"><div class="card"><h3 class="font-bold mb-3">🔄 تحويل بين المخازن</h3>
+      <div class="grid md:grid-cols-2 gap-2">
+        <select id="trProduct" class="input"></select><select id="trFrom" class="input"></select><select id="trTo" class="input"></select>
+        <input id="trQty" type="number" class="input" placeholder="الكمية" value="1">
+      </div>
+      <button onclick="doTransfer()" class="btn bg-blue-600 text-white mt-3">تحويل - بانتظار الموافقة</button><p id="trMsg" class="text-sm mt-2"></p>
+    </div></div>
+
+    <div id="tab-sales" class="hidden adminOnly"><div class="card"><h3 class="font-bold mb-3">💰 تسجيل مبيعات - للأدمن فقط</h3>
+      <div class="grid md:grid-cols-2 gap-2">
+        <select id="saleProduct" class="input"></select><select id="saleStore" class="input"></select>
+        <input id="saleQty" type="number" class="input" placeholder="الكمية المباعة" value="1">
+        <input id="salePrice" type="number" class="input" placeholder="سعر البيع">
+        <input id="saleCustomer" class="input" placeholder="اسم العميل">
+      </div>
+      <button onclick="doSale()" class="btn bg-emerald-700 text-white mt-3">تسجيل بيع - يخصم تلقائي من المخزون</button><p id="saleMsg" class="text-sm mt-2"></p>
+    </div><div class="card mt-3 overflow-x-auto"><h3 class="font-bold">آخر المبيعات</h3><table><thead><tr><th>المنتج</th><th>المخزن</th><th>الكمية</th><th>الإجمالي</th><th>العميل</th><th>التاريخ</th></tr></thead><tbody id="salesBody"></tbody></table></div></div>
+
+    <div id="tab-approvals" class="hidden adminOnly"><div class="card"><h3 class="font-bold mb-3">✅ موافقات الأدمن</h3>
+      <p class="text-sm text-slate-500 mb-2">أي صرف أو تحويل من أمين المخزن مش هيتخصم غير بعد موافقتك هنا.</p>
+      <div class="overflow-x-auto"><table><thead><tr><th>النوع</th><th>المنتج</th><th>من</th><th>إلى</th><th>الكمية</th><th>بواسطة</th><th>إجراء</th></tr></thead><tbody id="approvalsBody"></tbody></table></div>
+    </div></div>
+
+    <div id="tab-reports" class="hidden adminOnly">
+      <div class="card"><h3 class="font-bold mb-3">📊 تقارير - فارق الكميات</h3>
+        <div class="flex gap-2 flex-wrap items-center">
+          <label class="text-sm">📅 من:</label><input id="repFrom" type="date" class="input !w-auto">
+          <label class="text-sm">إلى:</label><input id="repTo" type="date" class="input !w-auto">
+          <select id="repStore" class="input !w-auto"><option value="">كل المخازن</option></select>
+          <button onclick="loadAll()" class="btn bg-slate-900 text-white">عرض التقرير</button>
+          <button onclick="window.print()" class="btn bg-white border">طباعة التقرير</button>
+        </div>
+        <p class="text-xs text-slate-500 mt-2">اختار يوم واحد في من وإلى عشان تشوف تقرير يوم واحد، أو اختار فترة عشان تشوف تقرير فترة. التقويم هنا.</p>
+      </div>
+      <div class="card mt-3 overflow-x-auto"><table><thead><tr><th>المنتج</th><th>الداخل</th><th>الخارج</th><th>المبيعات</th><th>الفارق / المتبقي في المخزون</th><th>الوزن المتبقي</th></tr></thead><tbody id="reportBody"></tbody></table></div>
+      <div class="card mt-3"><h3 class="font-bold">ملخص الفترة</h3><div id="reportSummary" class="text-sm mt-2"></div></div>
+    </div>
+
+    <div id="tab-users" class="hidden"><div class="card"><h3 class="font-bold">حسابات الدخول</h3>
+      <ul class="list-disc pr-5 mt-2 text-sm space-y-1">
+        <li><b>مدير:</b> admin@store.app / admin123 - يشوف المبيعات والتقارير والموافقات</li>
+        <li><b>أمين مخزن:</b> keeper1@store.app / keeper123 - مخزون وداخل وخارج فقط، بدون مبيعات</li>
+      </ul>
+    </div></div>
+  </main>
+</div>
+<div id="printArea" class="hidden"></div>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAiTTqpuhGn7HrAG7qCyswa1ax1fycbD_Y",
+  authDomain: "mahyter-stores.firebaseapp.com",
+  projectId: "mahyter-stores",
+  storageBucket: "mahyter-stores.firebasestorage.app",
+  messagingSenderId: "796391278749",
+  appId: "1:796391278749:web:aabe361bcddff651662c74",
+  measurementId: "G-NT7726K65E"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let products=[], stores=[], stock=[], moves=[], sales=[];
+let currentUser=null, currentRole='keeper';
+function showTab(n){
+  ['dash','products','stock','in','out','transfer','sales','approvals','reports','users'].forEach(x=>{
+    const el=document.getElementById('tab-'+x); if(el) el.classList.toggle('hidden', x!==n);
+    const t=document.getElementById('t-'+x); if(t) t.classList.toggle('active', x===n);
+  });
+}
+async function doLogin(){
+  const e=document.getElementById('email').value.trim();
+  const p=document.getElementById('password').value.trim();
+  document.getElementById('loginMsg').textContent='جارٍ الدخول...';
+  try{ await auth.signInWithEmailAndPassword(e,p); }
+  catch(err){ document.getElementById('loginMsg').textContent='خطأ: '+err.message; }
+}
+async function doLogout(){ await auth.signOut(); }
+auth.onAuthStateChanged(async (u)=>{
+  if(u){
+    currentUser=u;
+    currentRole = u.email.startsWith('admin') ? 'admin' : 'keeper';
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('appPage').classList.remove('hidden');
+    document.getElementById('userInfo').textContent = u.email + ' - ' + (currentRole==='admin'?'مدير':'أمين مخزن');
+    document.querySelectorAll('.adminOnly').forEach(el=>{
+      if(currentRole!=='admin') el.style.display='none'; else el.style.display='';
+    });
+    if(currentRole!=='admin') showTab('dash');
+    const today=new Date().toISOString().slice(0,10);
+    if(!document.getElementById('repFrom').value){ document.getElementById('repFrom').value=today; document.getElementById('repTo').value=today; }
+    await loadAll();
+  } else {
+    document.getElementById('loginPage').classList.remove('hidden');
+    document.getElementById('appPage').classList.add('hidden');
+  }
+});
+async function seedData(){
+  document.getElementById('loginMsg').textContent='جارٍ إنشاء البيانات...';
+  try{
+    const storesData=[{name:'المخزن الرئيسي - مدينة زايد', code:'MAIN'},{name:'مخزن أبوظبي', code:'AUH'},{name:'مخزن دبي', code:'DXB'}];
+    const prodData=[
+      {name:'أرز بسمتي 10 كجم', sku:'RICE-10', price:85, min:10, unit:'شوال', weight:10},
+      {name:'زيت دوار الشمس 5 لتر', sku:'OIL-5', price:55, min:8, unit:'كرتونة', weight:5},
+      {name:'سكر أبيض 5 كجم', sku:'SUGAR-5', price:22, min:15, unit:'شوال', weight:5},
+      {name:'دقيق 10 كجم', sku:'FLOUR-10', price:30, min:10, unit:'شوال', weight:10},
+      {name:'معكرونة 500 جم', sku:'PASTA-500', price:6, min:20, unit:'علبة', weight:0.5},
+      {name:'شاي أسود 500 جم', sku:'TEA-500', price:28, min:12, unit:'علبة', weight:0.5},
+    ];
+    for(const s of storesData){ const q=await db.collection('stores').where('code','==',s.code).get(); if(q.empty) await db.collection('stores').add(s); }
+    const storesSnap=await db.collection('stores').get(); const storeIds=storesSnap.docs.map(d=>d.id);
+    for(const p of prodData){
+      const q=await db.collection('products').where('sku','==',p.sku).get(); let pid;
+      if(q.empty){ const d=await db.collection('products').add(p); pid=d.id; } else pid=q.docs[0].id;
+      for(const sid of storeIds){ const sq=await db.collection('stock').where('productId','==',pid).where('storeId','==',sid).get(); if(sq.empty) await db.collection('stock').add({productId:pid, storeId:sid, qty: Math.floor(Math.random()*40)+5}); }
+    }
+    document.getElementById('loginMsg').textContent='تم إنشاء البيانات ✅'; alert('تم إنشاء البيانات ✅');
+  }catch(e){ alert(e.message); }
+}
+async function loadAll(){
+  const pSnap=await db.collection('products').get(); products=pSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const sSnap=await db.collection('stores').get(); stores=sSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const stSnap=await db.collection('stock').get(); stock=stSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const mvSnap=await db.collection('moves').orderBy('createdAt','desc').limit(100).get(); moves=mvSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const saSnap=await db.collection('sales').orderBy('createdAt','desc').limit(100).get(); sales=saSnap.docs.map(d=>({id:d.id,...d.data()}));
+  render();
+}
+function pname(id){ const p=products.find(x=>x.id===id); return p?p.name:id; }
+function sname(id){ const s=stores.find(x=>x.id===id); return s?s.name:id; }
+function punit(id){ const p=products.find(x=>x.id===id); return p?p.unit||'قطعة':'قطعة'; }
+function pweight(id){ const p=products.find(x=>x.id===id); return p?p.weight||0:0; }
+function fmtDate(ts){ try{ return ts?.toDate ? ts.toDate().toLocaleString('ar-EG') : ''; }catch(e){ return ''; } }
+function dateStr(ts){ try{ return ts?.toDate ? ts.toDate().toISOString().slice(0,10) : ''; }catch(e){ return ''; } }
+async function getStockDoc(productId, storeId){
+  const q=await db.collection('stock').where('productId','==',productId).where('storeId','==',storeId).get();
+  if(q.empty) return {id:null, qty:0}; return {id:q.docs[0].id, qty:q.docs[0].data().qty};
+}
+async function applyStock(productId, storeId, delta){
+  const s=await getStockDoc(productId, storeId);
+  if(s.id) await db.collection('stock').doc(s.id).update({qty: Math.max(0, s.qty+delta)});
+  else if(delta>0) await db.collection('stock').add({productId, storeId, qty: delta});
+}
+function render(){
+  const totalQty=stock.reduce((a,b)=>a+b.qty,0);
+  const totalWeight=stock.reduce((a,b)=>a+(b.qty * pweight(b.productId)),0);
+  const totalSales=sales.reduce((a,b)=>a+(b.total||0),0);
+  document.getElementById('statProducts').textContent=products.length;
+  document.getElementById('statStock').textContent=totalQty;
+  document.getElementById('statWeight').textContent=totalWeight.toFixed(1)+' كجم';
+  const ss=document.getElementById('statSales'); if(ss) ss.textContent=totalSales.toFixed(0);
+  let lowHtml=''; products.forEach(p=>{
+    const q=stock.filter(s=>s.productId===p.id).reduce((a,b)=>a+b.qty,0);
+    if(q <= (p.min||10)){ lowHtml+=`<div>⚠️ ${p.name} - المتبقي: ${q} ${p.unit} - الحد: ${p.min}</div>`; }
+  });
+  document.getElementById('lowList').innerHTML=lowHtml||'لا توجد تنبيهات ✅';
+  const pending=moves.filter(m=>m.status==='pending');
+  document.getElementById('pendingDash').innerHTML=pending.length? pending.map(m=>`<div>${m.type==='out'?'صرف':m.type==='transfer'?'تحويل':'داخل'} - ${pname(m.productId)} - ${m.qty} - بواسطة ${m.by||''}</div>`).join('') : 'لا توجد حركات معلقة ✅';
+  document.getElementById('productsBody').innerHTML=products.map(p=>`<tr><td>${p.name}</td><td>${p.sku}</td><td>${p.price}</td><td>${p.unit||''}</td><td>${p.weight||0} كجم</td><td>${p.min}</td><td>${currentRole==='admin'?`<button onclick="delProduct('${p.id}')" class="text-red-600 font-bold">حذف</button>`:''}</td></tr>`).join('');
+  const sf=document.getElementById('storeFilter').value;
+  const search=document.getElementById('searchBox').value.trim();
+  let filtered=stock.filter(s=> !sf || s.storeId===sf).filter(s=> !search || pname(s.productId).includes(search));
+  document.getElementById('stockBody').innerHTML=filtered.map(s=>{
+    const p=products.find(x=>x.id===s.productId); const isLow = p && s.qty <= (p.min||10);
+    return `<tr><td>${pname(s.productId)}</td><td>${sname(s.storeId)}</td><td class="font-bold">${s.qty}</td><td>${punit(s.productId)}</td><td>${(s.qty * pweight(s.productId)).toFixed(1)} كجم</td><td>${isLow?'<span class="text-red-600 font-bold">منخفض</span>':'<span class="text-emerald-600">تمام</span>'}</td></tr>`;
+  }).join('') || '<tr><td colspan="6" class="text-center">لا توجد بيانات</td></tr>';
+  const storeOpts=stores.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  const prodOpts=products.map(p=>`<option value="${p.id}">${p.name} - ${p.unit||''}</option>`).join('');
+  document.getElementById('storeFilter').innerHTML='<option value="">كل المخازن</option>'+stores.map(s=>`<option value="${s.id}" ${sf===s.id?'selected':''}>${s.name}</option>`).join('');
+  document.getElementById('repStore').innerHTML='<option value="">كل المخازن</option>'+stores.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  ['inProduct','outProduct','trProduct','saleProduct'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=prodOpts; });
+  ['inStore','outStore','trFrom','saleStore'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=storeOpts; });
+  document.getElementById('trTo').innerHTML=storeOpts;
+  const inMoves=moves.filter(m=>m.type==='in');
+  document.getElementById('inBody').innerHTML=inMoves.slice(0,20).map(m=>`<tr><td>${pname(m.productId)}</td><td>${sname(m.storeId)}</td><td>${m.qty}</td><td>${(m.qty*pweight(m.productId)).toFixed(1)} كجم</td><td>${m.status==='pending'?'⏳ معلق':m.status==='rejected'?'❌ مرفوض':'✅ معتمد'}</td><td>${fmtDate(m.createdAt)}</td></tr>`).join('')||'<tr><td colspan="6" class="text-center">لا توجد</td></tr>';
+  const outMoves=moves.filter(m=>m.type==='out');
+  document.getElementById('outBody').innerHTML=outMoves.slice(0,20).map(m=>`<tr><td>${pname(m.productId)}</td><td>${sname(m.storeId)}</td><td>${m.qty}</td><td>${m.toPerson||''}</td><td>${m.status==='pending'?'⏳ معلق':m.status==='rejected'?'❌ مرفوض':'✅ معتمد'}</td><td><button onclick="printDelivery('${m.id}')" class="text-blue-600 font-bold">🖨️ إذن تسليم</button></td></tr>`).join('')||'<tr><td colspan="6" class="text-center">لا توجد</td></tr>';
+  if(currentRole==='admin'){
+    document.getElementById('salesBody').innerHTML=sales.slice(0,30).map(s=>`<tr><td>${pname(s.productId)}</td><td>${sname(s.storeId)}</td><td>${s.qty} ${punit(s.productId)}</td><td>${s.total}</td><td>${s.customer||''}</td><td>${fmtDate(s.createdAt)}</td></tr>`).join('')||'<tr><td colspan="6" class="text-center">لا توجد مبيعات</td></tr>';
+  }
+  if(currentRole==='admin'){
+    document.getElementById('approvalsBody').innerHTML=pending.map(m=>`<tr><td>${m.type==='out'?'صرف':m.type==='transfer'?'تحويل':'داخل'}</td><td>${pname(m.productId)}</td><td>${sname(m.storeId)}</td><td>${m.to? sname(m.to):'-'}</td><td>${m.qty}</td><td>${m.by||''}</td><td><button onclick="approveMove('${m.id}')" class="bg-emerald-600 text-white px-2 py-1 rounded">موافقة</button> <button onclick="rejectMove('${m.id}')" class="bg-red-600 text-white px-2 py-1 rounded">رفض</button></td></tr>`).join('')||'<tr><td colspan="7" class="text-center">لا توجد حركات معلقة</td></tr>';
+  }
+  renderReports();
+}
+function renderReports(){
+  if(currentRole!=='admin') return;
+  const from=document.getElementById('repFrom').value;
+  const to=document.getElementById('repTo').value;
+  const rs=document.getElementById('repStore').value;
+  const inF=moves.filter(m=>m.type==='in' && m.status!=='rejected' && (!from || dateStr(m.createdAt)>=from) && (!to || dateStr(m.createdAt)<=to) && (!rs || m.storeId===rs));
+  const outF=moves.filter(m=>m.type==='out' && m.status==='approved' && (!from || dateStr(m.createdAt)>=from) && (!to || dateStr(m.createdAt)<=to) && (!rs || m.storeId===rs));
+  const trOut=moves.filter(m=>m.type==='transfer' && m.status==='approved' && (!from || dateStr(m.createdAt)>=from) && (!to || dateStr(m.createdAt)<=to) && (!rs || m.storeId===rs));
+  const saleF=sales.filter(s=> (!from || dateStr(s.createdAt)>=from) && (!to || dateStr(s.createdAt)<=to) && (!rs || s.storeId===rs));
+  let rows=''; let sumIn=0,sumOut=0,sumSale=0,sumSaleMoney=0;
+  products.forEach(p=>{
+    const inn=inF.filter(m=>m.productId===p.id).reduce((a,b)=>a+b.qty,0);
+    const outt=outF.filter(m=>m.productId===p.id).reduce((a,b)=>a+b.qty,0) + trOut.filter(m=>m.productId===p.id).reduce((a,b)=>a+b.qty,0);
+    const sal=saleF.filter(s=>s.productId===p.id).reduce((a,b)=>a+b.qty,0);
+    const salMoney=saleF.filter(s=>s.productId===p.id).reduce((a,b)=>a+(b.total||0),0);
+    const remaining=stock.filter(s=>s.productId===p.id && (!rs || s.storeId===rs)).reduce((a,b)=>a+b.qty,0);
+    sumIn+=inn; sumOut+=outt; sumSale+=sal; sumSaleMoney+=salMoney;
+    if(inn||outt||sal||remaining) rows+=`<tr><td>${p.name}</td><td>${inn}</td><td>${outt}</td><td>${sal}</td><td class="font-bold">${remaining} ${p.unit||''}</td><td>${(remaining*(p.weight||0)).toFixed(1)} كجم</td></tr>`;
+  });
+  document.getElementById('reportBody').innerHTML=rows||'<tr><td colspan="6" class="text-center">لا توجد بيانات في هذه الفترة</td></tr>';
+  document.getElementById('reportSummary').innerHTML=`من <b>${from||'-'}</b> إلى <b>${to||'-'}</b> | إجمالي الداخل: <b>${sumIn}</b> | إجمالي الخارج: <b>${sumOut}</b> | إجمالي المبيعات: <b>${sumSale}</b> قطعة / <b>${sumSaleMoney.toFixed(0)}</b> | المعادلة: الداخل - الخارج - المبيعات = المتبقي في المخزون`;
+}
+async function addProduct(){
+  const name=document.getElementById('pName').value.trim();
+  const sku=document.getElementById('pSku').value.trim();
+  const price=Number(document.getElementById('pPrice').value||0);
+  const unit=document.getElementById('pUnit').value;
+  const weight=Number(document.getElementById('pWeight').value||0);
+  const min=Number(document.getElementById('pMin').value||10);
+  if(!name||!sku) return alert('اكتب اسم المنتج والكود');
+  await db.collection('products').add({name,sku,price,unit,weight,min});
+  document.getElementById('pName').value=''; document.getElementById('pSku').value='';
+  await loadAll(); alert('تم إضافة المنتج ✅');
+}
+async function delProduct(id){
+  if(currentRole!=='admin') return alert('للمدير فقط');
+  if(!confirm('متأكد تحذف المنتج؟')) return;
+  await db.collection('products').doc(id).delete(); await loadAll();
+}
+async function doIn(){
+  const productId=document.getElementById('inProduct').value;
+  const storeId=document.getElementById('inStore').value;
+  const qty=Number(document.getElementById('inQty').value||0);
+  const note=document.getElementById('inNote').value;
+  if(!productId||!storeId||!qty) return alert('كمل البيانات');
+  await applyStock(productId, storeId, qty);
+  await db.collection('moves').add({productId, storeId, from:storeId, to:'', type:'in', qty, note, by:currentUser.email, status:'approved', createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+  document.getElementById('inMsg').textContent='تم الإدخال ✅ المخزون زاد تلقائي'; await loadAll();
+}
+async function doOut(){
+  const productId=document.getElementById('outProduct').value;
+  const storeId=document.getElementById('outStore').value;
+  const qty=Number(document.getElementById('outQty').value||0);
+  const toPerson=document.getElementById('outToPerson').value;
+  const note=document.getElementById('outNote').value;
+  if(!productId||!storeId||!qty) return alert('كمل البيانات');
+  if(currentRole==='admin'){
+    const s=await getStockDoc(productId, storeId); if(s.qty<qty) return alert('الكمية أكبر من المتاح: '+s.qty);
+    await applyStock(productId, storeId, -qty);
+    await db.collection('moves').add({productId, storeId, from:storeId, to:'', type:'out', qty, toPerson, note, by:currentUser.email, status:'approved', createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+    document.getElementById('outMsg').textContent='تم الصرف ✅ واتخصم من المخزون';
+  } else {
+    await db.collection('moves').add({productId, storeId, from:storeId, to:'', type:'out', qty, toPerson, note, by:currentUser.email, status:'pending', createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+    document.getElementById('outMsg').textContent='تم إرسال طلب الصرف للأدمن ⏳ المخزون مش هيتخصم غير بعد الموافقة';
+  }
+  await loadAll();
+}
+async function doTransfer(){
+  const productId=document.getElementById('trProduct').value;
+  const from=document.getElementById('trFrom').value;
+  const to=document.getElementById('trTo').value;
+  const qty=Number(document.getElementById('trQty').value||0);
+  if(!productId||!from||!to||!qty) return alert('كمل البيانات');
+  if(from===to) return alert('اختر مخزنين مختلفين');
+  if(currentRole==='admin'){
+    const s=await getStockDoc(productId, from); if(s.qty<qty) return alert('الكمية أكبر من المتاح: '+s.qty);
+    await applyStock(productId, from, -qty); await applyStock(productId, to, qty);
+    await db.collection('moves').add({productId, storeId:from, from, to, type:'transfer', qty, by:currentUser.email, status:'approved', createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+    document.getElementById('trMsg').textContent='تم التحويل ✅';
+  } else {
+    await db.collection('moves').add({productId, storeId:from, from, to, type:'transfer', qty, by:currentUser.email, status:'pending', createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+    document.getElementById('trMsg').textContent='تم إرسال طلب التحويل للأدمن ⏳';
+  }
+  await loadAll();
+}
+async function doSale(){
+  if(currentRole!=='admin') return alert('المبيعات للأدمن فقط');
+  const productId=document.getElementById('saleProduct').value;
+  const storeId=document.getElementById('saleStore').value;
+  const qty=Number(document.getElementById('saleQty').value||0);
+  let price=Number(document.getElementById('salePrice').value||0);
+  const customer=document.getElementById('saleCustomer').value;
+  if(!productId||!storeId||!qty) return alert('كمل البيانات');
+  const p=products.find(x=>x.id===productId); if(!price) price=p?p.price:0;
+  const s=await getStockDoc(productId, storeId); if(s.qty<qty) return alert('الكمية أكبر من المتاح في المخزون: '+s.qty);
+  const total=qty*price;
+  await applyStock(productId, storeId, -qty);
+  await db.collection('sales').add({productId, storeId, qty, price, total, customer, by:currentUser.email, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+  document.getElementById('saleMsg').textContent='تم تسجيل البيع ✅ المخزون نقص تلقائي - المتبقي: '+(s.qty-qty);
+  await loadAll();
+}
+async function approveMove(id){
+  const doc=await db.collection('moves').doc(id).get(); const m=doc.data(); if(!m||m.status!=='pending') return;
+  if(m.type==='out'){
+    const s=await getStockDoc(m.productId, m.storeId); if(s.qty<m.qty) return alert('الكمية أكبر من المتاح: '+s.qty);
+    await applyStock(m.productId, m.storeId, -m.qty);
+  } else if(m.type==='transfer'){
+    const s=await getStockDoc(m.productId, m.from); if(s.qty<m.qty) return alert('الكمية أكبر من المتاح: '+s.qty);
+    await applyStock(m.productId, m.from, -m.qty); await applyStock(m.productId, m.to, m.qty);
+  } else if(m.type==='in'){
+    await applyStock(m.productId, m.storeId, m.qty);
+  }
+  await db.collection('moves').doc(id).update({status:'approved'});
+  alert('تمت الموافقة ✅ المخزون اتحدث تلقائي'); await loadAll();
+}
+async function rejectMove(id){
+  await db.collection('moves').doc(id).update({status:'rejected'}); alert('تم الرفض ❌'); await loadAll();
+}
+function printDelivery(id){
+  const m=moves.find(x=>x.id===id); if(!m) return;
+  const area=document.getElementById('printArea');
+  area.innerHTML=`<div style="text-align:center"><h2>مخازن محيتر</h2><h3>إذن تسليم بضاعة</h3><p>التاريخ: ${fmtDate(m.createdAt)}</p></div><hr><p><b>المنتج:</b> ${pname(m.productId)}</p><p><b>المخزن:</b> ${sname(m.storeId)}</p><p><b>الكمية:</b> ${m.qty} ${punit(m.productId)}</p><p><b>الوزن:</b> ${(m.qty*pweight(m.productId)).toFixed(1)} كجم</p><p><b>المستلم:</b> ${m.toPerson||'---'}</p><p><b>ملاحظة:</b> ${m.note||''}</p><br><br><div style="display:flex;justify-content:space-between"><div>توقيع المسلم: ________</div><div>توقيع المستلم: ________</div><div>توقيع المدير: ________</div></div>`;
+  area.classList.remove('hidden'); window.print(); setTimeout(()=>area.classList.add('hidden'),500);
+}
+</script>
+</body>
+</html>
