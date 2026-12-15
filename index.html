@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mahyter Stores - مخازن مايتر</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;background:#f1f5f9}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.btn{padding:10px 14px;border-radius:10px;font-weight:700}
+.input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}
+.tab.active{background:#0f172a;color:#fff}
+.hidden{display:none!important}
+table{width:100%;border-collapse:collapse} th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-size:14px}
+</style>
+</head>
+<body>
+<div id="loginPage" class="min-h-screen flex items-center justify-center p-4">
+  <div class="card w-full max-w-md">
+    <div class="text-center">
+      <img src="logo.png" onerror="this.style.display='none'" class="w-20 h-20 mx-auto rounded-2xl object-cover">
+      <h1 class="text-2xl font-black mt-3">مخازن مايتر</h1>
+      <p class="text-slate-500 text-sm">Mahyter Stores - نظام إدارة المخازن</p>
+    </div>
+    <div class="mt-5 space-y-3">
+      <input id="email" class="input" placeholder="الإيميل" value="admin@store.app">
+      <input id="password" type="password" class="input" placeholder="كلمة السر" value="admin123">
+      <button onclick="doLogin()" class="btn w-full bg-slate-900 text-white">دخول</button>
+      <button onclick="seedData()" class="btn w-full bg-amber-400">إنشاء البيانات الافتراضية أول مرة</button>
+      <p class="text-xs text-center text-slate-500">admin@store.app / admin123<br>keeper1@store.app / keeper123<br>keeper2@store.app / keeper123</p>
+      <p id="loginMsg" class="text-center text-sm text-red-600"></p>
+    </div>
+  </div>
+</div>
+<div id="appPage" class="hidden">
+  <header class="bg-slate-900 text-white p-4 flex justify-between items-center sticky top-0 z-10">
+    <div class="flex items-center gap-3">
+      <img src="logo.png" onerror="this.style.display='none'" class="w-10 h-10 rounded-lg object-cover">
+      <div><div class="font-black">مخازن مايتر</div><div id="userInfo" class="text-xs text-slate-300"></div></div>
+    </div>
+    <button onclick="doLogout()" class="bg-red-500 px-3 py-2 rounded-lg text-sm font-bold">خروج</button>
+  </header>
+  <div class="p-3 flex gap-2 overflow-x-auto">
+    <button onclick="showTab('dash')" id="t-dash" class="tab active btn bg-white whitespace-nowrap">لوحة التحكم</button>
+    <button onclick="showTab('products')" id="t-products" class="tab btn bg-white whitespace-nowrap">المنتجات</button>
+    <button onclick="showTab('stock')" id="t-stock" class="tab btn bg-white whitespace-nowrap">المخزون</button>
+    <button onclick="showTab('move')" id="t-move" class="tab btn bg-white whitespace-nowrap">حركة / تحويل</button>
+    <button onclick="showTab('users')" id="t-users" class="tab btn bg-white whitespace-nowrap">المستخدمين</button>
+  </div>
+  <main class="p-3 max-w-5xl mx-auto space-y-4">
+    <div id="tab-dash">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="card"><div class="text-slate-500 text-sm">إجمالي المنتجات</div><div id="statProducts" class="text-2xl font-black">0</div></div>
+        <div class="card"><div class="text-slate-500 text-sm">إجمالي المخزون</div><div id="statStock" class="text-2xl font-black">0</div></div>
+        <div class="card"><div class="text-slate-500 text-sm">عدد المخازن</div><div id="statStores" class="text-2xl font-black">0</div></div>
+        <div class="card"><div class="text-slate-500 text-sm">منتجات ناقصة</div><div id="statLow" class="text-2xl font-black text-red-600">0</div></div>
+      </div>
+      <div class="card mt-4"><h3 class="font-bold mb-2">تنبيهات المخزون المنخفض</h3><div id="lowList" class="text-sm"></div></div>
+    </div>
+    <div id="tab-products" class="hidden">
+      <div class="card">
+        <h3 class="font-bold mb-3">إضافة منتج جديد</h3>
+        <div class="grid md:grid-cols-4 gap-2">
+          <input id="pName" class="input" placeholder="اسم المنتج">
+          <input id="pSku" class="input" placeholder="كود SKU">
+          <input id="pPrice" type="number" class="input" placeholder="السعر">
+          <input id="pMin" type="number" class="input" placeholder="الحد الأدنى">
+        </div>
+        <button onclick="addProduct()" class="btn bg-slate-900 text-white mt-3">إضافة منتج</button>
+      </div>
+      <div class="card mt-3 overflow-x-auto"><table><thead><tr><th>المنتج</th><th>SKU</th><th>السعر</th><th>الحد الأدنى</th><th></th></tr></thead><tbody id="productsBody"></tbody></table></div>
+    </div>
+    <div id="tab-stock" class="hidden">
+      <div class="card"><div class="flex gap-2 flex-wrap">
+        <select id="storeFilter" class="input !w-auto" onchange="loadAll()"><option value="">كل المخازن</option></select>
+        <input id="searchBox" class="input !w-auto flex-1" placeholder="ابحث باسم المنتج..." oninput="loadAll()">
+      </div></div>
+      <div class="card mt-3 overflow-x-auto"><table><thead><tr><th>المنتج</th><th>المخزن</th><th>الكمية</th><th>الحالة</th></tr></thead><tbody id="stockBody"></tbody></table></div>
+    </div>
+    <div id="tab-move" class="hidden">
+      <div class="card">
+        <h3 class="font-bold mb-3">إضافة / صرف / تحويل</h3>
+        <div class="grid md:grid-cols-2 gap-2">
+          <select id="mProduct" class="input"></select>
+          <select id="mFrom" class="input"></select>
+          <select id="mTo" class="input"><option value="">-- بدون تحويل --</option></select>
+          <select id="mType" class="input"><option value="in">إدخال +</option><option value="out">صرف -</option><option value="transfer">تحويل</option></select>
+          <input id="mQty" type="number" class="input" placeholder="الكمية" value="1">
+          <input id="mNote" class="input" placeholder="ملاحظة">
+        </div>
+        <button onclick="doMove()" class="btn bg-emerald-600 text-white mt-3">تنفيذ الحركة</button>
+        <p id="moveMsg" class="text-sm mt-2"></p>
+      </div>
+      <div class="card mt-3 overflow-x-auto"><h3 class="font-bold mb-2">آخر الحركات</h3><table><thead><tr><th>المنتج</th><th>النوع</th><th>الكمية</th><th>من / إلى</th><th>التاريخ</th></tr></thead><tbody id="movesBody"></tbody></table></div>
+    </div>
+    <div id="tab-users" class="hidden">
+      <div class="card"><h3 class="font-bold">حسابات الدخول</h3>
+        <ul class="list-disc pr-5 mt-2 text-sm space-y-1">
+          <li><b>مدير:</b> admin@store.app / admin123</li>
+          <li><b>أمين مخزن 1:</b> keeper1@store.app / keeper123</li>
+          <li><b>أمين مخزن 2:</b> keeper2@store.app / keeper123</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAiTTqpuhGn7HrAG7qCyswa1ax1fycbD_Y",
+  authDomain: "mahyter-stores.firebaseapp.com",
+  projectId: "mahyter-stores",
+  storageBucket: "mahyter-stores.firebasestorage.app",
+  messagingSenderId: "796391278749",
+  appId: "1:796391278749:web:aabe361bcddff651662c74",
+  measurementId: "G-NT7726K65E"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let products=[], stores=[], stock=[], moves=[];
+let currentUser=null, currentRole='keeper';
+function showTab(n){
+  ['dash','products','stock','move','users'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.toggle('hidden', x!==n);
+    document.getElementById('t-'+x).classList.toggle('active', x===n);
+  });
+}
+async function doLogin(){
+  const e=document.getElementById('email').value.trim();
+  const p=document.getElementById('password').value.trim();
+  document.getElementById('loginMsg').textContent='جارٍ الدخول...';
+  try{ await auth.signInWithEmailAndPassword(e,p); }
+  catch(err){ document.getElementById('loginMsg').textContent='خطأ: '+err.message; }
+}
+async function doLogout(){ await auth.signOut(); }
+auth.onAuthStateChanged(async (u)=>{
+  if(u){
+    currentUser=u;
+    currentRole = u.email.startsWith('admin') ? 'admin' : 'keeper';
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('appPage').classList.remove('hidden');
+    document.getElementById('userInfo').textContent = u.email + ' - ' + (currentRole==='admin'?'مدير':'أمين مخزن');
+    await loadAll();
+  } else {
+    document.getElementById('loginPage').classList.remove('hidden');
+    document.getElementById('appPage').classList.add('hidden');
+  }
+});
+async function seedData(){
+  document.getElementById('loginMsg').textContent='جارٍ إنشاء البيانات...';
+  try{
+    const storesData=[
+      {name:'المخزن الرئيسي - مدينة زايد', code:'MAIN'},
+      {name:'مخزن أبوظبي', code:'AUH'},
+      {name:'مخزن دبي', code:'DXB'},
+    ];
+    const prodData=[
+      {name:'أرز بسمتي 10 كجم', sku:'RICE-10', price:85, min:10},
+      {name:'زيت دوار الشمس 5 لتر', sku:'OIL-5', price:55, min:8},
+      {name:'سكر أبيض 5 كجم', sku:'SUGAR-5', price:22, min:15},
+      {name:'دقيق 10 كجم', sku:'FLOUR-10', price:30, min:10},
+      {name:'معكرونة 500 جم', sku:'PASTA-500', price:6, min:20},
+      {name:'شاي أسود 500 جم', sku:'TEA-500', price:28, min:12},
+    ];
+    for(const s of storesData){
+      const q=await db.collection('stores').where('code','==',s.code).get();
+      if(q.empty) await db.collection('stores').add(s);
+    }
+    const storesSnap=await db.collection('stores').get();
+    const storeIds=storesSnap.docs.map(d=>d.id);
+    for(const p of prodData){
+      const q=await db.collection('products').where('sku','==',p.sku).get();
+      let pid;
+      if(q.empty){ const d=await db.collection('products').add(p); pid=d.id; }
+      else pid=q.docs[0].id;
+      for(const sid of storeIds){
+        const sq=await db.collection('stock').where('productId','==',pid).where('storeId','==',sid).get();
+        if(sq.empty) await db.collection('stock').add({productId:pid, storeId:sid, qty: Math.floor(Math.random()*40)+5});
+      }
+    }
+    document.getElementById('loginMsg').textContent='تم إنشاء البيانات بنجاح ✅ سجل دخول دلوقتي';
+    alert('تم إنشاء البيانات بنجاح ✅');
+  }catch(e){ document.getElementById('loginMsg').textContent='خطأ: '+e.message; alert(e.message); }
+}
+async function loadAll(){
+  const pSnap=await db.collection('products').get();
+  products=pSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const sSnap=await db.collection('stores').get();
+  stores=sSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const stSnap=await db.collection('stock').get();
+  stock=stSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const mvSnap=await db.collection('moves').orderBy('createdAt','desc').limit(30).get();
+  moves=mvSnap.docs.map(d=>({id:d.id,...d.data()}));
+  render();
+}
+function pname(id){ const p=products.find(x=>x.id===id); return p?p.name:id; }
+function sname(id){ const s=stores.find(x=>x.id===id); return s?s.name:id; }
+function render(){
+  document.getElementById('statProducts').textContent=products.length;
+  document.getElementById('statStores').textContent=stores.length;
+  document.getElementById('statStock').textContent=stock.reduce((a,b)=>a+b.qty,0);
+  let lowHtml=''; let lowCount=0;
+  products.forEach(p=>{
+    const q=stock.filter(s=>s.productId===p.id).reduce((a,b)=>a+b.qty,0);
+    if(q <= (p.min||10)){ lowCount++; lowHtml+=`<div>⚠️ ${p.name} - المتبقي: ${q} - الحد الأدنى: ${p.min}</div>`; }
+  });
+  document.getElementById('statLow').textContent=lowCount;
+  document.getElementById('lowList').innerHTML=lowHtml||'لا توجد تنبيهات، المخزون تمام ✅';
+  document.getElementById('productsBody').innerHTML=products.map(p=>`<tr><td>${p.name}</td><td>${p.sku}</td><td>${p.price}</td><td>${p.min}</td><td>${currentRole==='admin'?`<button onclick="delProduct('${p.id}')" class="text-red-600 font-bold">حذف</button>`:''}</td></tr>`).join('');
+  const sf=document.getElementById('storeFilter').value;
+  const search=document.getElementById('searchBox').value.trim();
+  let filtered=stock.filter(s=> !sf || s.storeId===sf).filter(s=> !search || pname(s.productId).includes(search));
+  document.getElementById('stockBody').innerHTML=filtered.map(s=>{
+    const p=products.find(x=>x.id===s.productId);
+    const isLow = p && s.qty <= (p.min||10);
+    return `<tr><td>${pname(s.productId)}</td><td>${sname(s.storeId)}</td><td class="font-bold">${s.qty}</td><td>${isLow?'<span class="text-red-600 font-bold">منخفض</span>':'<span class="text-emerald-600">تمام</span>'}</td></tr>`;
+  }).join('') || '<tr><td colspan="4" class="text-center">لا توجد بيانات</td></tr>';
+  document.getElementById('storeFilter').innerHTML='<option value="">كل المخازن</option>'+stores.map(s=>`<option value="${s.id}" ${sf===s.id?'selected':''}>${s.name}</option>`).join('');
+  document.getElementById('mProduct').innerHTML=products.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  document.getElementById('mFrom').innerHTML=stores.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  document.getElementById('mTo').innerHTML='<option value="">-- بدون تحويل --</option>'+stores.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  document.getElementById('movesBody').innerHTML=moves.map(m=>`<tr><td>${pname(m.productId)}</td><td>${m.type==='in'?'إدخال':m.type==='out'?'صرف':'تحويل'}</td><td>${m.qty}</td><td>${sname(m.from||m.storeId)} ${m.to?' → '+sname(m.to):''}</td><td>${m.createdAt?.toDate ? m.createdAt.toDate().toLocaleString('ar-EG') : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="text-center">لا توجد حركات بعد</td></tr>';
+}
+async function addProduct(){
+  const name=document.getElementById('pName').value.trim();
+  const sku=document.getElementById('pSku').value.trim();
+  const price=Number(document.getElementById('pPrice').value||0);
+  const min=Number(document.getElementById('pMin').value||10);
+  if(!name||!sku) return alert('اكتب اسم المنتج والكود');
+  await db.collection('products').add({name,sku,price,min});
+  document.getElementById('pName').value=''; document.getElementById('pSku').value='';
+  await loadAll(); alert('تم إضافة المنتج ✅');
+}
+async function delProduct(id){
+  if(currentRole!=='admin') return alert('للمدير فقط');
+  if(!confirm('متأكد تحذف المنتج؟')) return;
+  await db.collection('products').doc(id).delete();
+  await loadAll();
+}
+async function doMove(){
+  const productId=document.getElementById('mProduct').value;
+  const from=document.getElementById('mFrom').value;
+  const to=document.getElementById('mTo').value;
+  const type=document.getElementById('mType').value;
+  const qty=Number(document.getElementById('mQty').value||0);
+  const note=document.getElementById('mNote').value;
+  if(!productId||!from||!qty) return alert('كمل البيانات');
+  try{
+    const q=await db.collection('stock').where('productId','==',productId).where('storeId','==',from).get();
+    let docId=null, cur=0;
+    if(!q.empty){ docId=q.docs[0].id; cur=q.docs[0].data().qty; }
+    if(type==='in'){
+      if(docId) await db.collection('stock').doc(docId).update({qty: cur+qty});
+      else await db.collection('stock').add({productId, storeId:from, qty});
+    } else if(type==='out'){
+      if(cur < qty) return alert('الكمية أكبر من المتاح: '+cur);
+      await db.collection('stock').doc(docId).update({qty: cur-qty});
+    } else if(type==='transfer'){
+      if(!to) return alert('اختر المخزن اللي هتحول له');
+      if(cur < qty) return alert('الكمية أكبر من المتاح: '+cur);
+      await db.collection('stock').doc(docId).update({qty: cur-qty});
+      const q2=await db.collection('stock').where('productId','==',productId).where('storeId','==',to).get();
+      if(!q2.empty) await db.collection('stock').doc(q2.docs[0].id).update({qty: q2.docs[0].data().qty+qty});
+      else await db.collection('stock').add({productId, storeId:to, qty});
+    }
+    await db.collection('moves').add({productId, storeId:from, from, to: type==='transfer'?to:'', type, qty, note, by: currentUser.email, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+    document.getElementById('moveMsg').textContent='تم تنفيذ الحركة ✅';
+    await loadAll();
+  }catch(e){ alert(e.message); }
+}
+</script>
+</body>
+</html>
