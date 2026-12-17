@@ -29,8 +29,6 @@ workflows:
           EOF
           ls -la
           ls -la app
-          gradle wrapper --gradle-version 8.5
-          chmod +x gradlew
-          ./gradlew assembleRelease
+          gradle assembleRelease --stacktrace
     artifacts:
       - android-app/android-app/app/build/outputs/apk/release/app-release-unsigned.apk
