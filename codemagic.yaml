@@ -7,8 +7,8 @@ workflows:
     scripts:
       - name: Build APK
         script: |
-          rm -f android-app/settings.gradle android-app/build.gradle
-          cd android-app/android-app
+          rm -f android-app/settings.gradle android-app/build.gradle android-app/android-app/settings.gradle android-app/android-app/build.gradle
+          cd android-app/android-app/android-app
           cat > settings.gradle <<'EOF'
           pluginManagement {
               repositories {
@@ -37,4 +37,4 @@ workflows:
           cat app/build.gradle
           gradle assembleRelease
     artifacts:
-      - android-app/android-app/app/build/outputs/apk/release/app-release-unsigned.apk
+      - android-app/android-app/android-app/app/build/outputs/apk/release/app-release-unsigned.apk
