@@ -29,6 +29,7 @@ workflows:
           EOF
           ls -la
           ls -la app
-          gradle assembleRelease --stacktrace
+          cat build.gradle
+          gradle assembleRelease
     artifacts:
       - android-app/android-app/app/build/outputs/apk/release/app-release-unsigned.apk
