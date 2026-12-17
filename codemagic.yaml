@@ -1,0 +1,37 @@
+workflows:
+  android-webview:
+    name: Android WebView
+    max_build_duration: 60
+    environment:
+      java: 17
+    scripts:
+      - name: Build APK
+        script: |
+          cd android-app/android-app/android-app
+          sed -i 's/android:label="[^"]*"/android:label="مخازن مايتر"/' app/src/main/AndroidManifest.xml
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "Mahyter"
+          include ':app'
+          EOF
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+          }
+          EOF
+          gradle assembleRelease
+    artifacts:
+      - android-app/android-app/android-app/app/build/outputs/apk/release/app-release-unsigned.apk
