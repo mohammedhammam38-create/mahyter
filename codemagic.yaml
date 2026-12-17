@@ -7,6 +7,7 @@ workflows:
     scripts:
       - name: Build APK
         script: |
+          rm -f android-app/settings.gradle android-app/build.gradle
           cd android-app/android-app
           gradle wrapper --gradle-version 8.5
           chmod +x gradlew
