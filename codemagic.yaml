@@ -9,7 +9,8 @@ workflows:
       - name: Build APK
         script: |
           cd android-app
+          gradle wrapper --gradle-version 8.5
           chmod +x gradlew
           ./gradlew assembleRelease
     artifacts:
-      - android-app/app/build/outputs/apk/release/app-release.apk
+      - android-app/app/build/outputs/apk/release/app-release-unsigned.apk
