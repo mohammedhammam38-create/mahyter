@@ -4,7 +4,7 @@ plugins {
 
 // الإعدادات من ملف app.config.json (الاسم والمعرّف ورابط تطبيق الويب)
 def cfg = new groovy.json.JsonSlurper().parse(file("${rootDir}/app.config.json"), 'UTF-8')
-if (!(cfg.url ==~ /^https:\/\/script\.google\.com\/.+/)) {
+if (!(cfg.url ==~ /^https:\/\/(script\.google\.com|mohammedhammam38-create\.github\.io)\/.+/)) {
     throw new GradleException("ضع رابط التطبيق (ينتهي بـ /exec) في ملف app.config.json قبل البناء")
 }
 
