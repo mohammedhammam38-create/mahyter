@@ -50,7 +50,8 @@ public class MainActivity extends AppCompatActivity {
                 String host = u.getHost() == null ? "" : u.getHost();
                 boolean ours = "https".equals(u.getScheme())
                         && (host.endsWith(".google.com") || host.equals("google.com")
-                        || host.endsWith(".googleusercontent.com"));
+                        || host.endsWith(".googleusercontent.com")
+                        || host.equals("mohammedhammam38-create.github.io"));
                 if (ours) return false;
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, u)); // الروابط الخارجية تُفتح في المتصفح
