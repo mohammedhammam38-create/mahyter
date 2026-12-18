@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+// الإعدادات من ملف app.config.json (الاسم والمعرّف ورابط تطبيق الويب)
+def cfg = new groovy.json.JsonSlurper().parse(file("${rootDir}/app.config.json"), 'UTF-8')
+if (!(cfg.url ==~ /^https:\/\/script\.google\.com\/.+/)) {
+    throw new GradleException("ضع رابط التطبيق (ينتهي بـ /exec) في ملف app.config.json قبل البناء")
+}
+
+android {
+    namespace 'com.makhzan.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId cfg.appId
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+        buildConfigField 'String', 'APP_URL', "\"${cfg.url}\""
+        resValue 'string', 'app_name', cfg.name
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_title">تعذر الاتصال</string>
+    <string name="error_hint">تأكد من اتصال الإنترنت ثم أعد المحاولة</string>
+    <string name="retry">إعادة المحاولة</string>
+</resources>

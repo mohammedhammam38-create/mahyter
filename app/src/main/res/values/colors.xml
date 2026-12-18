@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#0F5C4A</color>
+    <color name="brand_dark">#0B4638</color>
+    <color name="white">#FFFFFF</color>
+    <color name="surface">#EEF2F1</color>
+    <color name="text">#14241F</color>
+    <color name="text_muted">#5D6F69</color>
+    <color name="splash">#FFDE59</color>
+</resources>
